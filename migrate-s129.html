@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S129 Migration Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tier-card { transition: transform 0.2s; }
+        .tier-card:hover { transform: translateY(-5px); }
+        /* Hide the default Google Translate top bar for a cleaner UI [cite: 38] */
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+        /* Ensure the translate widget doesn't break layout when visible */
+        #google_translate_element { min-height: 40px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+    <div class="fixed top-5 right-5 z-50 flex flex-col items-end gap-2">
+        <div id="google_translate_element" class="hidden shadow-2xl rounded-lg overflow-hidden bg-white"></div>
+        <button onclick="toggleLangPanel()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition">
+            <span>🌐</span> <span class="font-medium text-sm">Language / 语言</span>
+        </button>
+    </div>
+
+    <header class="py-16 text-center">
+        <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-4">
+            Migration to S129
+        </h1>
+        <p class="text-gray-400 max-w-2xl mx-auto px-4">
+            Join our server — solo, as a group, or as a full alliance. Fill in your migration score and our officers will review your application.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-20">
+        
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            <div class="tier-card bg-gray-800 p-6 rounded-2xl border-b-4 border-yellow-500 shadow-lg">
+                <h3 class="text-yellow-500 font-bold uppercase tracking-wider text-xs">⭐ Golden Tier</h3>
+                <p class="text-4xl font-black my-2" id="slot-golden">--</p>
+                <p class="text-gray-500 text-xs uppercase">Slots Remaining</p>
+            </div>
+            <div class="tier-card bg-gray-800 p-6 rounded-2xl border-b-4 border-purple-500 shadow-lg">
+                <h3 class="text-purple-500 font-bold uppercase tracking-wider text-xs">🟣 Purple Tier</h3>
+                <p class="text-4xl font-black my-2" id="slot-purple">--</p>
+                <p class="text-gray-500 text-xs uppercase">Slots Remaining</p>
+            </div>
+            <div class="tier-card bg-gray-800 p-6 rounded-2xl border-b-4 border-blue-500 shadow-lg">
+                <h3 class="text-blue-500 font-bold uppercase tracking-wider text-xs">🔵 Blue Tier</h3>
+                <p class="text-4xl font-black my-2" id="slot-blue">--</p>
+                <p class="text-gray-500 text-xs uppercase">Slots Remaining</p>
+            </div>
+            <div class="tier-card bg-gray-800 p-6 rounded-2xl border-b-4 border-gray-400 shadow-lg">
+                <h3 class="text-gray-400 font-bold uppercase tracking-wider text-xs">⬜ Common Tier</h3>
+                <p class="text-4xl font-black my-2" id="slot-common">--</p>
+                <p class="text-gray-500 text-xs uppercase">Slots Remaining</p>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-12">
+            <section class="lg:col-span-3 bg-gray-800 p-8 rounded-3xl shadow-2xl border border-gray-700">
+                <h2 class="text-2xl font-bold mb-8">Submit Application</h2>
+                <form id="migrationForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">In-Game Name</label>
+                            <input type="text" id="userName" required class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 transition outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Group Size</label>
+                            <input type="number" id="groupSize" min="1" value="1" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 transition outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Estimated Migration Score</label>
+                        <input type="number" id="userScore" required class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 transition outline-none">
+                        <p class="text-xs text-gray-500 mt-2 italic text-right">Based on gear level and experience.</p>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-4 rounded-xl shadow-lg transition duration-300">
+                        Submit Migration Request
+                    </button>
+                </form>
+            </section>
+
+            <section class="lg:col-span-2 space-y-8">
+                <div class="bg-blue-900/20 p-8 rounded-3xl border border-blue-800/50">
+                    <h2 class="text-xl font-bold mb-2">Already Applied?</h2>
+                    <p class="text-sm text-gray-400 mb-6">Enter your unique code to see if an officer has reviewed your tier.</p>
+                    <div class="flex flex-col gap-3">
+                        <input type="text" id="statusCode" placeholder="Example: MIG-77X" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 focus:outline-none text-center font-mono tracking-widest uppercase">
+                        <button onclick="checkStatus()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition">Check Status</button>
+                    </div>
+                    <div id="statusResult" class="mt-4 p-4 rounded-xl hidden text-center font-bold bg-gray-900 border border-gray-700"></div>
+                </div>
+
+                <div class="p-4 border-l-4 border-blue-500 bg-gray-800/50 rounded-r-xl">
+                    <h3 class="font-bold mb-2">How it works</h3>
+                    <ul class="text-sm text-gray-400 space-y-3">
+                        <li><span class="text-blue-400 font-bold">1.</span> Submit your score.</li>
+                        <li><span class="text-blue-400 font-bold">2.</span> Officers verify your tier.</li>
+                        <li><span class="text-blue-400 font-bold">3.</span> Use your code to see the final decision.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="text/javascript">
+        // 1. MANDATORY: Google Translate Initialization [cite: 63, 73, 75]
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                // Explicitly supported languages [cite: 37, 55]
+                includedLanguages: 'en,de,tr,zh-CN,vi,fr,ar', 
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        // 2. Corrected Toggle Logic
+        function toggleLangPanel() {
+            const el = document.getElementById('google_translate_element');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.style.display = 'block'; // Ensures it appears despite Tailwind conflicts 
+            } else {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+        }
+
+        // 3. Backend GAS Logic
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-erYFvKrNI3RHr4VaW_HAAEd5gWnsRFtMj1rje9REbnYLykSn92sqmugyqMombFd8/exec'; // Ensure this is your deployed Web App URL
+
+        async function loadSlots() {
+            try {
+                const response = await fetch(SCRIPT_URL);
+                const data = await response.json();
+                document.getElementById('slot-golden').innerText = data.golden || '1';
+                document.getElementById('slot-purple').innerText = data.purple || '5';
+                document.getElementById('slot-blue').innerText = data.blue || '20';
+                document.getElementById('slot-common').innerText = data.common || '60';
+            } catch (e) {
+                console.warn("Using placeholder slot data[cite: 84]. Connect your GAS URL for live updates.");
+            }
+        }
+
+        document.getElementById('migrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerText = 'Processing...';
+            
+            const formData = {
+                name: document.getElementById('userName').value,
+                score: document.getElementById('userScore').value,
+                groupSize: document.getElementById('groupSize').value
+            };
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+                alert('Success! Your application code is: ' + result.code);
+            } catch (err) {
+                alert('Submission Error: Ensure your GAS Web App is deployed as "Anyone"[cite: 26, 70].');
+            } finally {
+                btn.innerText = 'Submit Migration Request';
+            }
+        });
+
+        // Initialize slots on load
+        loadSlots();
+    </script>
+    
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
